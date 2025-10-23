@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Quiz App 🧠</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>🧠 Python Quiz App</h1>
+        <div id="quiz-box" class="quiz-box">
+            <h2 id="question">Loading question...</h2>
+            <div id="options" class="options"></div>
+            <button id="next-btn" class="next-btn">Next Question ➡️</button>
+        </div>
+        <div id="result-box" class="result-box hidden">
+            <h2>🎯 Quiz Completed!</h2>
+            <p id="score"></p>
+            <button id="restart-btn" class="restart-btn">Play Again 🔁</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "What is the capital of France?",
+                options: ["A) Berlin", "B) Madrid", "C) Paris", "D) Rome"],
+                answer: "C"
+            },
+            {
+                question: "Which language is used for web apps?",
+                options: ["A) Python", "B) Java", "C) PHP", "D) All of the above"],
+                answer: "D"
+            },
+            {
+                question: "What does HTML stand for?",
+                options: [
+                    "A) Hyper Text Markup Language",
+                    "B) High Text Machine Language",
+                    "C) Hyper Tabular Markup Language",
+                    "D) None of these"
+                ],
+                answer: "A"
+            },
+            {
+                question: "Which of these is a Python web framework?",
+                options: ["A) Laravel", "B) Django", "C) React", "D) Flutter"],
+                answer: "B"
+            },
+            {
+                question: "What is the correct file extension for Python files?",
+                options: ["A) .pt", "B) .pyt", "C) .py", "D) .python"],
+                answer: "C"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const nextBtn = document.getElementById('next-btn');
+        const resultBox = document.getElementById('result-box');
+        const quizBox = document.getElementById('quiz-box');
+        const scoreEl = document.getElementById('score');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            questionEl.textContent = `Q${currentQuestion + 1}: ${q.question}`;
+            optionsEl.innerHTML = "";
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.classList.add('option-btn');
+                btn.textContent = opt;
+                btn.onclick = () => selectAnswer(opt.charAt(0), btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(answer, btn) {
+            const correctAnswer = quizData[currentQuestion].answer;
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            if (answer === correctAnswer) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('wrong');
+                buttons.forEach(b => {
+                    if (b.textContent.startsWith(correctAnswer)) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        };
+
+        function showResult() {
+            quizBox.classList.add('hidden');
+            resultBox.classList.remove('hidden');
+            scoreEl.textContent = `Your Score: ${score}/${quizData.length}`;
+        }
+
+        restartBtn.onclick = () => {
+            currentQuestion = 0;
+            score = 0;
+            resultBox.classList.add('hidden');
+            quizBox.classList.remove('hidden');
+            loadQuestion();
+        };
+
+        loadQuestion();
+    </script>
+</body>
+</html>
